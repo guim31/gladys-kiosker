@@ -1,33 +1,50 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, parseHost } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('an address takes an optional scheme and port', () => {
+  assert.deepEqual(parseHost('192.0.2.10'), {
+    baseUrl: 'http://192.0.2.10:8081',
+    label: '192.0.2.10',
+    tls: false,
+  });
+  assert.deepEqual(parseHost(' 192.0.2.10:9000 '), {
+    baseUrl: 'http://192.0.2.10:9000',
+    label: '192.0.2.10:9000',
+    tls: false,
+  });
+  assert.deepEqual(parseHost('https://kiosk.example'), {
+    baseUrl: 'https://kiosk.example:8081',
+    label: 'kiosk.example',
+    tls: true,
+  });
+  assert.equal(parseHost(''), null);
+  assert.equal(parseHost(undefined), null);
+  for (const bad of ['ftp://192.0.2.10', 'http://user:pw@192.0.2.10', '192.0.2.10/path', 'a b']) {
+    assert.deepEqual(parseHost(bad), { invalid: true }, bad);
+  }
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
-});
-
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('slots without a token or with a bad address are reported, duplicates merged', () => {
+  const config = normalizeConfig({
+    kiosk_1_host: '192.0.2.10',
+    kiosk_1_token: ' t1 ',
+    kiosk_2_host: '192.0.2.11',
+    kiosk_3_host: 'ftp://x',
+    kiosk_3_token: 't3',
+    kiosk_4_host: '192.0.2.10:8081',
+    kiosk_4_token: 't4',
+    poll_interval: 2,
+    language: 'it',
+  });
+  assert.deepEqual(
+    config.kiosks.map(({ slot, baseUrl, token }) => [slot, baseUrl, token]),
+    [[1, 'http://192.0.2.10:8081', 't1']],
+  );
+  assert.deepEqual(config.missingToken, [2]);
+  assert.deepEqual(config.invalid, [3]);
+  assert.equal(config.pollSeconds, 10);
+  assert.equal(config.language, 'fr');
+  assert.equal(normalizeConfig({ poll_interval: 'abc' }).pollSeconds, 30);
+  assert.equal(normalizeConfig({ poll_interval: 99999 }).pollSeconds, 3600);
 });

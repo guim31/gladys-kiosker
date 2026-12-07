@@ -1,41 +1,73 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions (manifest `scene_actions`): (hub, { fields }) => undefined.
+// The keys follow the neighbouring kiosk integrations (FreeKiosk: load_url,
+// show_message) so a user finds the same cards. Keys are forever. No outputs:
+// a failure throws (the scene logs it in red), a success resolves nothing.
 // -----------------------------------------------------------------------------
 
-import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { ActionFailure, CLOSE_TEXT, ERROR_TEXT } from './texts.js';
 
-const logger = createLogger({ name: 'scenes' });
+export const MESSAGE_MAX_LENGTH = 500;
+export const DEFAULT_MESSAGE_MINUTES = 60;
+const MAX_MESSAGE_MINUTES = 24 * 60;
+
+/** A web address Kiosker can open: http(s) with a host. */
+export function checkUrl(raw) {
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    throw new ActionFailure(ERROR_TEXT.badUrl);
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) {
+    throw new ActionFailure(ERROR_TEXT.badUrl);
+  }
+  return url.href;
+}
+
+/** The blackout screen that shows a message, closable by a button. */
+export function messageBlackout(fields, language) {
+  const text = typeof fields.text === 'string' ? fields.text.trim() : '';
+  if (!text) {
+    throw new ActionFailure(ERROR_TEXT.noText);
+  }
+  const minutes = Number(fields.duration);
+  const duration =
+    Number.isFinite(minutes) && minutes >= 1
+      ? Math.min(MAX_MESSAGE_MINUTES, Math.round(minutes))
+      : DEFAULT_MESSAGE_MINUTES;
+  const dismissible = fields.dismissible !== false;
+  return {
+    text: text.slice(0, MESSAGE_MAX_LENGTH),
+    icon: 'info.circle.fill',
+    expire: duration * 60,
+    dismissible,
+    ...(dismissible ? { buttonText: CLOSE_TEXT[language] ?? CLOSE_TEXT.en } : {}),
+  };
+}
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  load_url: async (hub, { fields }) => {
+    const url = checkUrl(fields.url);
+    await hub.command(fields.device, 'open a page (scene)', (client) => client.navigateUrl(url));
+  },
+  reload: async (hub, { fields }) => {
+    await hub.command(fields.device, 'reload (scene)', (client) => client.refresh());
+  },
+  go_home: async (hub, { fields }) => {
+    await hub.command(fields.device, 'start page (scene)', (client) => client.home());
+  },
+  wake_up: async (hub, { fields }) => {
+    await hub.command(fields.device, 'wake up (scene)', (client) => client.interact());
+  },
+  show_message: async (hub, { fields }) => {
+    const blackout = messageBlackout(fields, hub.config.language);
+    await hub.command(fields.device, 'show a message (scene)', (client) =>
+      client.showBlackout(blackout),
+    );
+  },
+  hide_message: async (hub, { fields }) => {
+    await hub.command(fields.device, 'hide the message (scene)', (client) => client.hideBlackout());
   },
 };
