@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-07
+
 ### Added
 
 - Kiosker iPad kiosks in Gladys through the app's local API (Kiosker Pro): up
@@ -27,3 +29,6 @@ the notes of the version's GitHub Release.
 - "Test the connection" button, telling a wrong token, an IP filter and an
   iPad that does not answer apart.
 - English, French, German and Spanish everywhere.
+
+[Unreleased]: https://github.com/guim31/gladys-kiosker/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-kiosker/releases/tag/v1.0.0
