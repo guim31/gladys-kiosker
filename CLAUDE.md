@@ -31,16 +31,19 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only (src/app.js registers the handlers)
+src/app.js                        handlers, feature commands (setValue), INIT_FAILED
+src/hub.js                        KioskHub: own polling timer, states, availability, commands, test
+src/devices.js                    Kiosker status -> discovery payload and states (FEATURE keys, NAMES)
+src/kiosker/client.js             HTTP(S) client of the Kiosker API v1 (node:http, self-signed TLS)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+src/widgets.js                    "kiosk" dashboard widget (manifest `widgets`)
+src/texts.js                      every message, four languages; ActionFailure
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + slots parsing
+src/store.js                      /data/kiosks.json: deviceId last seen per address (no token)
+gladys-assistant-integration.json manifest
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/                             node --test, SDK fake Gladys + test/helpers/fake-kiosker.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +262,25 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Kiosker (cette intégration)
+
+- **API** : REST locale de l'app Kiosker Pro, `http(s)://<ip>:8081/api/v1/<fonction>`, jeton Bearer fixe généré
+  dans l'app (Réglages, API). Spec OpenAPI v1.3 : `https://swagger.kiosker.io/api/kiosker_1_3_0.json` ; bibliothèque
+  officielle `Top-North/kiosker-python` ; intégration HA `kiosker`. Erreurs : `{ error: true, reason }` avec 400
+  (mauvaise méthode ou corps), 401 (jeton), 403 (filtre IP), 404, 409 (MDM) ; **une fonction inconnue répond 200
+  avec `error: true`** : toujours tester `error`.
+- **Ce que l'API ne donne pas** : ni la page affichée, ni la luminosité, ni l'extinction de l'écran (iPadOS). Le
+  brief les demandait : documenté comme limite, aucune fonctionnalité inventée. `settings` (v1.3) contient l'URL de
+  démarrage mais aussi des valeurs sensibles (AutoFill, hash du mot de passe) : non lu.
+- **Identifiant** : `status.deviceId` (UUID de l'app, change si Kiosker est réinstallé). Mémorisé par adresse dans
+  `/data/kiosks.json` pour garder un iPad éteint au démarrage dans la découverte.
+- **Horloge** : `lastInteraction`, `lastMotion` comparés à `status.date` (horloge de l'iPad), pas à celle de Gladys.
+- `batteryLevel` vaut 0 quand `batteryState` est `Unknown` : ne rien publier. `lastMotion` et `ambientLight` sont
+  absents/null sans « Enable camera sensor ».
+- **Écran de veille** : l'API ne peut que l'empêcher (`disabled`) ou le masquer (`interact`, sans remettre le
+  minuteur d'inactivité à zéro), pas le lancer. Interrupteur : 1 = autorisé, 0 = empêché par l'API.
+- **Message** : c'est l'écran `blackout` (texte, icône SF Symbol, `expire` en secondes, bouton `dismissible`). Les
+  icônes `lucide:` demandent l'app 26.12.2 : on reste sur un SF Symbol.
+- Le relevé est fait par le minuteur du conteneur (`should_poll: false`) ; hors ligne après deux lectures manquées,
+  tout de suite sur 401/403.

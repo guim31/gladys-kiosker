@@ -1,67 +1,70 @@
-# Template de démonstration
+# Kiosker
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Pilotez vos kiosques iPad [Kiosker](https://kiosker.io) depuis Gladys grâce à l'API locale de l'application : batterie, écran de veille, écran noir, page à ouvrir, messages à l'écran.
 
-## Ce que vous obtenez
+> Développée sans le matériel : vos retours sont les bienvenus.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce que fait l'intégration
 
-## Configuration
+- Un appareil Gladys par iPad, avec sa batterie, sa charge, son écran de veille, son écran noir, le mouvement devant l'écran et le temps depuis le dernier toucher.
+- Des boutons pour recharger la page, revenir à la page d'accueil et sortir l'iPad de veille.
+- Des actions de scène : ouvrir une page web, recharger, revenir à l'accueil, sortir de veille, afficher un message, masquer le message.
+- Un déclencheur de scène quand un kiosque passe hors ligne ou revient.
+- Un widget de tableau de bord avec l'état d'un kiosque et ses boutons.
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+## Prérequis
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+- Un iPad avec **Kiosker Pro** (ou un abonnement Kiosker) : l'API n'est pas dans la version gratuite.
+- L'iPad et Gladys sur le même réseau local. Tout reste en local : pas de cloud, pas de compte.
 
-## Actions
+## Installation
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+1. Dans Kiosker, ouvrez **Réglages, API** et activez **l'accès à l'API**.
+2. Touchez **Générer un jeton d'accès** et copiez le jeton.
+3. Dans Gladys, ouvrez la configuration de l'intégration et saisissez, pour **iPad 1**, l'adresse IP de l'iPad et le jeton. Jusqu'à quatre iPad.
+4. L'adresse accepte un port (`192.168.1.40:8081`, 8081 par défaut) et `https://` quand **TLS** est activé dans Kiosker (le certificat auto-signé est accepté).
+5. Si le **filtre IP** est activé dans Kiosker, ajoutez l'adresse du serveur Gladys à la liste blanche.
+6. Cliquez sur **Tester la connexion**, puis ajoutez les iPad depuis l'onglet **Découverte**.
+
+L'**intervalle de rafraîchissement** règle la fréquence de lecture de chaque iPad (30 secondes par défaut, de 10 secondes à une heure). Le réglage **Langue** nomme les fonctionnalités des nouveaux appareils et le bouton Fermer des messages.
+
+## Appareils et fonctionnalités
+
+| Fonctionnalité                       | Signification                                                                                                                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Batterie                             | Niveau de batterie, en %                                                                                                                                                                             |
+| En charge                            | Branché (en charge ou chargé)                                                                                                                                                                        |
+| Écran de veille                      | Activé : l'écran de veille peut apparaître selon les réglages de Kiosker. Désactivé : Kiosker l'empêche                                                                                              |
+| Écran noir                           | Couvre la page d'un écran noir ; désactivé, il disparaît (avec un éventuel message) ; il dure 24 heures au plus                                                                                      |
+| Mouvement devant l'écran             | Mouvement vu par la caméra frontale récemment (la dernière minute, ou les deux dernières lectures si l'intervalle est plus long) (demande **Activer le capteur caméra** dans Kiosker, Réglages, API) |
+| Temps depuis le dernier toucher      | Minutes depuis le dernier toucher de l'écran                                                                                                                                                         |
+| Recharger, Accueil, Sortir de veille | Boutons                                                                                                                                                                                              |
+
+L'appareil affiche un badge **local** tant que l'iPad répond, et **injoignable** après deux lectures manquées.
 
 ## Scènes
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+- **Ouvrir une page web sur un kiosque** : une adresse complète commençant par `http://` ou `https://`.
+- **Afficher un message sur un kiosque** : le texte couvre la page pendant la durée choisie (60 minutes par défaut), avec un bouton Fermer sauf si vous le désactivez. **Masquer le message** le retire.
+- **Recharger**, **Revenir à l'accueil**, **Sortir un kiosque de veille**.
+- Déclencheur **Kiosque en ligne / hors ligne** : par exemple, être prévenu quand l'iPad de l'entrée ne répond plus.
+- Idée : quand le **temps depuis le dernier toucher** dépasse 15, revenir à la page d'accueil.
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+## Widget de tableau de bord
 
-## Tableau de bord
+Le widget **iPad Kiosker** affiche la connexion, l'alimentation, l'écran de veille, l'écran noir, le dernier toucher et la version de l'application d'un kiosque, avec les boutons Recharger, Accueil et Réveiller. Chaque bouton peut être masqué dans les réglages du widget.
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+## Limites
+
+- L'API Kiosker ne donne ni la page affichée ni la luminosité de l'écran, et iPadOS ne permet pas à une application d'éteindre l'écran : ces fonctions ne sont pas disponibles.
+- Gladys lit l'iPad ; l'iPad ne prévient pas Gladys. Un changement apparaît à la lecture suivante.
+- Kiosker doit être ouvert sur l'iPad pour que l'API réponde.
+- Sans TLS, le jeton circule en clair sur le réseau local : activez TLS dans Kiosker si votre réseau est partagé.
+- Sans lien avec Kiosker ni Top North AB.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Pas de réponse** : vérifiez que l'iPad est allumé, que Kiosker est ouvert et que l'accès à l'API est activé ; vérifiez l'adresse et le port.
+- **Jeton refusé** : un nouveau jeton a été généré dans Kiosker ; recopiez-le dans Gladys.
+- **Adresse refusée** : le filtre IP est activé ; ajoutez l'adresse du serveur Gladys à la liste blanche.
+- La fonctionnalité de mouvement reste vide : activez le capteur caméra dans Kiosker, Réglages, API.

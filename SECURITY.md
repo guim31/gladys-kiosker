@@ -28,8 +28,13 @@ Gladys before reporting a problem.
 
 ## Scope
 
-In scope: the code of this repository and the Docker image it publishes.
+In scope: the code of this repository and the Docker image it publishes. The
+integration stores in `/data/kiosks.json` only the Kiosker device id, model and
+app version last seen at each configured address; the API tokens stay in the
+Gladys configuration (secret fields) and are never logged. It only talks to
+the iPads entered by the user, on the local network (HTTP, or HTTPS with the
+self-signed certificate imported in Kiosker, accepted without verification).
 
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+the Kiosker app and its API, and the iPads the integration talks to.

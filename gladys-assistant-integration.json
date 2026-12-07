@@ -1,177 +1,660 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Kiosker",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Kiosker iPad kiosks: battery, screensaver, page to open, messages on screen.",
+    "fr": "Kiosques iPad Kiosker : batterie, écran de veille, page à ouvrir, messages à l'écran.",
+    "de": "Kiosker-iPad-Kioske: Akku, Bildschirmschoner, zu öffnende Seite, Nachrichten auf dem Bildschirm.",
+    "es": "Quioscos iPad Kiosker: batería, salvapantallas, página que abrir, mensajes en pantalla."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-kiosker:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-kiosker/main/cover.png",
+  "categories": ["multimedia", "notifications"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connecting your iPads",
+        "fr": "Connecter vos iPad",
+        "de": "Deine iPads verbinden",
+        "es": "Conectar sus iPad"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "In Kiosker Pro, open Settings, API: enable API access, then generate an access token. Enter below the iPad's IP address and this token (one per iPad).",
+        "fr": "Dans Kiosker Pro, ouvrez Réglages, API : activez l'accès à l'API, puis générez un jeton d'accès. Saisissez ci-dessous l'adresse IP de l'iPad et ce jeton (un par iPad).",
+        "de": "Öffne in Kiosker Pro Einstellungen, API: Aktiviere den API-Zugriff und erzeuge dann ein Zugriffstoken. Gib unten die IP-Adresse des iPads und dieses Token ein (eines pro iPad).",
+        "es": "En Kiosker Pro, abra Ajustes, API: active el acceso a la API y genere un token de acceso. Introduzca a continuación la dirección IP del iPad y este token (uno por iPad)."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-kiosker/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "kiosk_1_host",
+      "type": "string",
+      "label": {
+        "en": "iPad 1: address",
+        "fr": "iPad 1 : adresse",
+        "de": "iPad 1: Adresse",
+        "es": "iPad 1: dirección"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "placeholder": {
+        "en": "e.g. 192.168.1.40",
+        "fr": "ex. 192.168.1.40",
+        "de": "z. B. 192.168.1.40",
+        "es": "p. ej. 192.168.1.40"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": "",
+      "description": {
+        "en": "IP address shown in Kiosker, Settings, API. Add :port if not 8081, and https:// if TLS is on.",
+        "fr": "Adresse IP affichée dans Kiosker, Réglages, API. Ajoutez :port si ce n'est pas 8081, et https:// si TLS est activé.",
+        "de": "IP-Adresse aus Kiosker, Einstellungen, API. Füge :Port hinzu, wenn es nicht 8081 ist, und https://, wenn TLS aktiv ist.",
+        "es": "Dirección IP que se muestra en Kiosker, Ajustes, API. Añada :puerto si no es 8081, y https:// si TLS está activado."
+      }
+    },
+    {
+      "key": "kiosk_1_token",
+      "type": "secret",
+      "label": {
+        "en": "iPad 1: API token",
+        "fr": "iPad 1 : jeton d'API",
+        "de": "iPad 1: API-Token",
+        "es": "iPad 1: token de API"
+      },
+      "required": false
+    },
+    {
+      "key": "more_kiosks",
+      "type": "section",
+      "label": {
+        "en": "Other iPads",
+        "fr": "Autres iPad",
+        "de": "Weitere iPads",
+        "es": "Otros iPad"
+      },
+      "description": {
+        "en": "Optional: up to four iPads in all.",
+        "fr": "Facultatif : jusqu'à quatre iPad en tout.",
+        "de": "Optional: bis zu vier iPads insgesamt.",
+        "es": "Opcional: hasta cuatro iPad en total."
+      }
+    },
+    {
+      "key": "kiosk_2_host",
+      "type": "string",
+      "label": {
+        "en": "iPad 2: address",
+        "fr": "iPad 2 : adresse",
+        "de": "iPad 2: Adresse",
+        "es": "iPad 2: dirección"
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.40",
+        "fr": "ex. 192.168.1.40",
+        "de": "z. B. 192.168.1.40",
+        "es": "p. ej. 192.168.1.40"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "kiosk_2_token",
+      "type": "secret",
+      "label": {
+        "en": "iPad 2: API token",
+        "fr": "iPad 2 : jeton d'API",
+        "de": "iPad 2: API-Token",
+        "es": "iPad 2: token de API"
+      },
+      "required": false
+    },
+    {
+      "key": "kiosk_3_host",
+      "type": "string",
+      "label": {
+        "en": "iPad 3: address",
+        "fr": "iPad 3 : adresse",
+        "de": "iPad 3: Adresse",
+        "es": "iPad 3: dirección"
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.40",
+        "fr": "ex. 192.168.1.40",
+        "de": "z. B. 192.168.1.40",
+        "es": "p. ej. 192.168.1.40"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "kiosk_3_token",
+      "type": "secret",
+      "label": {
+        "en": "iPad 3: API token",
+        "fr": "iPad 3 : jeton d'API",
+        "de": "iPad 3: API-Token",
+        "es": "iPad 3: token de API"
+      },
+      "required": false
+    },
+    {
+      "key": "kiosk_4_host",
+      "type": "string",
+      "label": {
+        "en": "iPad 4: address",
+        "fr": "iPad 4 : adresse",
+        "de": "iPad 4: Adresse",
+        "es": "iPad 4: dirección"
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.40",
+        "fr": "ex. 192.168.1.40",
+        "de": "z. B. 192.168.1.40",
+        "es": "p. ej. 192.168.1.40"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "kiosk_4_token",
+      "type": "secret",
+      "label": {
+        "en": "iPad 4: API token",
+        "fr": "iPad 4 : jeton d'API",
+        "de": "iPad 4: API-Token",
+        "es": "iPad 4: token de API"
+      },
+      "required": false
+    },
+    {
+      "key": "poll_interval",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
+      "description": {
+        "en": "How often each iPad is read, in seconds (10 to 3600).",
+        "fr": "Fréquence de lecture de chaque iPad, en secondes (10 à 3600).",
+        "de": "Wie oft jedes iPad gelesen wird, in Sekunden (10 bis 3600).",
+        "es": "Frecuencia de lectura de cada iPad, en segundos (de 10 a 3600)."
+      },
+      "required": false,
+      "default": 30,
+      "min": 10,
       "max": 3600
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of names and messages",
+        "fr": "Langue des noms et des messages",
+        "de": "Sprache der Namen und Nachrichten",
+        "es": "Idioma de los nombres y mensajes"
+      },
+      "description": {
+        "en": "Names of the features of new devices, and the Close button of messages shown on the iPad.",
+        "fr": "Noms des fonctionnalités des nouveaux appareils, et bouton Fermer des messages affichés sur l'iPad.",
+        "de": "Namen der Funktionen neuer Geräte und Schließen-Schaltfläche der auf dem iPad angezeigten Nachrichten.",
+        "es": "Nombres de las funciones de los nuevos dispositivos y botón Cerrar de los mensajes mostrados en el iPad."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "tablet_availability_changed",
+      "label": {
+        "en": "Kiosk online / offline",
+        "fr": "Kiosque en ligne / hors ligne",
+        "de": "Kiosk online / offline",
+        "es": "Quiosco en línea / sin conexión"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Kiosker iPad stopped or started answering.",
+        "fr": "Un iPad Kiosker a cessé ou recommencé de répondre.",
+        "de": "Ein Kiosker-iPad antwortet nicht mehr oder wieder.",
+        "es": "Un iPad Kiosker ha dejado de responder o vuelve a hacerlo."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": false
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "status",
+          "type": "select",
+          "label": {
+            "en": "Becomes",
+            "fr": "Devient",
+            "de": "Wird",
+            "es": "Pasa a"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            },
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New status",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "load_url",
+      "label": {
+        "en": "Open a web page on a kiosk",
+        "fr": "Ouvrir une page web sur un kiosque",
+        "de": "Webseite auf einem Kiosk öffnen",
+        "es": "Abrir una página web en un quiosco"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Kiosker loads the web address on the iPad.",
+        "fr": "Kiosker charge l'adresse web sur l'iPad.",
+        "de": "Kiosker lädt die Webadresse auf dem iPad.",
+        "es": "Kiosker carga la dirección web en el iPad."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Web address",
+            "fr": "Adresse web",
+            "de": "Webadresse",
+            "es": "Dirección web"
+          },
+          "placeholder": {
+            "en": "https://example.com",
+            "fr": "https://exemple.fr",
+            "de": "https://beispiel.de",
+            "es": "https://ejemplo.es"
+          },
           "required": true
         }
-      ],
-      "outputs": [
+      ]
+    },
+    {
+      "key": "reload",
+      "label": {
+        "en": "Reload a kiosk's page",
+        "fr": "Recharger la page d'un kiosque",
+        "de": "Seite eines Kiosks neu laden",
+        "es": "Recargar la página de un quiosco"
+      },
+      "description": {
+        "en": "Reloads the page shown on the iPad.",
+        "fr": "Recharge la page affichée sur l'iPad.",
+        "de": "Lädt die auf dem iPad angezeigte Seite neu.",
+        "es": "Recarga la página mostrada en el iPad."
+      },
+      "timeout_seconds": 20,
+      "fields": [
         {
-          "key": "signalled",
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "go_home",
+      "label": {
+        "en": "Back to a kiosk's start page",
+        "fr": "Revenir à l'accueil d'un kiosque",
+        "de": "Kiosk zur Startseite zurück",
+        "es": "Volver al inicio de un quiosco"
+      },
+      "description": {
+        "en": "Opens the start page set in Kiosker.",
+        "fr": "Ouvre la page d'accueil réglée dans Kiosker.",
+        "de": "Öffnet die in Kiosker eingestellte Startseite.",
+        "es": "Abre la página de inicio configurada en Kiosker."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "wake_up",
+      "label": {
+        "en": "Wake a kiosk up",
+        "fr": "Sortir un kiosque de veille",
+        "de": "Kiosk aufwecken",
+        "es": "Despertar un quiosco"
+      },
+      "description": {
+        "en": "Hides the Kiosker screensaver, as a touch would.",
+        "fr": "Masque l'écran de veille de Kiosker, comme un toucher.",
+        "de": "Blendet den Bildschirmschoner von Kiosker aus, wie eine Berührung.",
+        "es": "Oculta el salvapantallas de Kiosker, como un toque."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "show_message",
+      "label": {
+        "en": "Show a message on a kiosk",
+        "fr": "Afficher un message sur un kiosque",
+        "de": "Nachricht auf einem Kiosk anzeigen",
+        "es": "Mostrar un mensaje en un quiosco"
+      },
+      "description": {
+        "en": "Covers the page with a message until it expires or is closed.",
+        "fr": "Couvre la page d'un message jusqu'à son expiration ou sa fermeture.",
+        "de": "Überdeckt die Seite mit einer Nachricht, bis sie abläuft oder geschlossen wird.",
+        "es": "Cubre la página con un mensaje hasta que caduque o se cierre."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Nachricht",
+            "es": "Mensaje"
+          },
+          "placeholder": {
+            "en": "Dinner is ready!",
+            "fr": "Le dîner est prêt !",
+            "de": "Das Essen ist fertig!",
+            "es": "¡La cena está lista!"
+          },
+          "required": true
+        },
+        {
+          "key": "duration",
+          "type": "number",
+          "label": {
+            "en": "Duration (minutes)",
+            "fr": "Durée (minutes)",
+            "de": "Dauer (Minuten)",
+            "es": "Duración (minutos)"
+          },
+          "required": false,
+          "default": 60,
+          "min": 1,
+          "max": 1440
+        },
+        {
+          "key": "dismissible",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Close button",
+            "fr": "Bouton Fermer",
+            "de": "Schließen-Schaltfläche",
+            "es": "Botón Cerrar"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "key": "hide_message",
+      "label": {
+        "en": "Hide the message of a kiosk",
+        "fr": "Masquer le message d'un kiosque",
+        "de": "Nachricht eines Kiosks ausblenden",
+        "es": "Ocultar el mensaje de un quiosco"
+      },
+      "description": {
+        "en": "Removes the message or the blackout screen.",
+        "fr": "Retire le message ou l'écran noir.",
+        "de": "Entfernt die Nachricht oder den schwarzen Bildschirm.",
+        "es": "Quita el mensaje o la pantalla negra."
+      },
+      "timeout_seconds": 20,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "kiosk",
+      "label": {
+        "en": "Kiosker iPad",
+        "fr": "iPad Kiosker",
+        "de": "Kiosker-iPad",
+        "es": "iPad Kiosker"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State of a kiosk, and buttons to reload, go home or wake it up.",
+        "fr": "État d'un kiosque, et boutons pour recharger, revenir à l'accueil ou réveiller.",
+        "de": "Zustand eines Kiosks und Tasten zum Neuladen, zur Startseite oder Aufwecken.",
+        "es": "Estado de un quiosco y botones para recargar, volver al inicio o despertarlo."
+      },
+      "icon": "tablet",
+      "action_timeout_seconds": 15,
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Kiosk",
+            "fr": "Kiosque",
+            "de": "Kiosk",
+            "es": "Quiosco"
+          },
+          "required": true
+        },
+        {
+          "key": "hide_buttons",
+          "type": "multi_select",
+          "label": {
+            "en": "Buttons to hide",
+            "fr": "Boutons à masquer",
+            "de": "Auszublendende Tasten",
+            "es": "Botones que ocultar"
+          },
+          "required": false,
+          "options": [
+            {
+              "value": "refresh",
+              "label": {
+                "en": "Reload",
+                "fr": "Recharger",
+                "de": "Neu laden",
+                "es": "Recargar"
+              }
+            },
+            {
+              "value": "home",
+              "label": {
+                "en": "Start page",
+                "fr": "Accueil",
+                "de": "Startseite",
+                "es": "Inicio"
+              }
+            },
+            {
+              "value": "wake",
+              "label": {
+                "en": "Wake up",
+                "fr": "Réveiller",
+                "de": "Aufwecken",
+                "es": "Despertar"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
