@@ -17,7 +17,7 @@ import https from 'node:https';
 
 export const API_PATH = '/api/v1';
 export const DEFAULT_PORT = 8081;
-const DEFAULT_TIMEOUT_MS = 8000;
+const DEFAULT_TIMEOUT_MS = 5000;
 const MAX_BODY_BYTES = 256 * 1024;
 
 /** Why a call failed: what the integration tells the user depends on it. */
