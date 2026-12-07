@@ -164,6 +164,8 @@ export const TEST_TEXT = {
     auth: (name) => `${name}: token refused`,
     ipFilter: (name) => `${name}: Gladys' address not in the IP whitelist`,
     other: (name) => `${name}: unexpected answer`,
+    invalid: (name) => `${name}: invalid address`,
+    noToken: (name) => `${name}: no API token`,
   },
   fr: {
     ok: (name, app, battery) => `${name} : OK (${app}${battery})`,
@@ -172,6 +174,8 @@ export const TEST_TEXT = {
     auth: (name) => `${name} : jeton refusé`,
     ipFilter: (name) => `${name} : adresse de Gladys absente de la liste blanche IP`,
     other: (name) => `${name} : réponse inattendue`,
+    invalid: (name) => `${name} : adresse invalide`,
+    noToken: (name) => `${name} : pas de jeton d'API`,
   },
   de: {
     ok: (name, app, battery) => `${name}: OK (${app}${battery})`,
@@ -180,6 +184,8 @@ export const TEST_TEXT = {
     auth: (name) => `${name}: Token abgelehnt`,
     ipFilter: (name) => `${name}: Adresse von Gladys nicht in der IP-Whitelist`,
     other: (name) => `${name}: unerwartete Antwort`,
+    invalid: (name) => `${name}: ungültige Adresse`,
+    noToken: (name) => `${name}: kein API-Token`,
   },
   es: {
     ok: (name, app, battery) => `${name}: OK (${app}${battery})`,
@@ -188,6 +194,8 @@ export const TEST_TEXT = {
     auth: (name) => `${name}: token rechazado`,
     ipFilter: (name) => `${name}: dirección de Gladys fuera de la lista blanca de IP`,
     other: (name) => `${name}: respuesta inesperada`,
+    invalid: (name) => `${name}: dirección no válida`,
+    noToken: (name) => `${name}: sin token de API`,
   },
 };
 

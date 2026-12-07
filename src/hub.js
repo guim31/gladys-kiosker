@@ -85,25 +85,35 @@ export class KioskHub {
     this.entries = new Map();
     for (const kiosk of config.kiosks) {
       const old = previous.get(kiosk.baseUrl);
-      const entry =
-        old && old.conf.token === kiosk.token
-          ? { ...old, conf: kiosk }
-          : {
-              conf: kiosk,
-              client: new KioskerClient({
-                baseUrl: kiosk.baseUrl,
-                token: kiosk.token,
-                request: this.request,
-              }),
-              deviceId: this.known[kiosk.baseUrl]?.deviceId,
-              online: undefined,
-              failures: 0,
-              errorCode: undefined,
-              lastReadAt: 0,
-              snapshot: undefined,
-              inFlight: undefined,
-            };
+      // Same address and token: the very same entry (a read in progress stays its own).
+      if (old && old.conf.token === kiosk.token) {
+        old.conf = kiosk;
+        this.entries.set(kiosk.baseUrl, old);
+        continue;
+      }
+      const entry = {
+        conf: kiosk,
+        client: new KioskerClient({
+          baseUrl: kiosk.baseUrl,
+          token: kiosk.token,
+          request: this.request,
+        }),
+        deviceId: this.known[kiosk.baseUrl]?.deviceId,
+        online: undefined,
+        failures: 0,
+        errorCode: undefined,
+        lastReadAt: 0,
+        snapshot: undefined,
+        inFlight: undefined,
+        lastTransport: undefined,
+      };
       this.entries.set(kiosk.baseUrl, entry);
+    }
+    // A kiosk removed from the configuration: its device stops looking reachable.
+    for (const old of previous.values()) {
+      if (!this.isCurrent(old)) {
+        await this.releaseDevice(old.deviceId);
+      }
     }
     this.lastDiscovery = undefined;
     await this.publishDiscovery();
@@ -137,6 +147,29 @@ export class KioskHub {
     await Promise.allSettled([...this.entries.values()].map((entry) => entry.inFlight));
   }
 
+  /** False for an entry replaced or removed by a reconfiguration: its late results are dropped. */
+  isCurrent(entry) {
+    return !this.stopped && this.entries.get(entry.conf.baseUrl) === entry;
+  }
+
+  /** Marks a device no configured kiosk answers for any more as unreachable. */
+  async releaseDevice(deviceId) {
+    if (!deviceId || !this.isCreated(deviceId)) {
+      return;
+    }
+    if ([...this.entries.values()].some((entry) => entry.deviceId === deviceId)) {
+      return;
+    }
+    await this.gladys
+      .publishTransports([
+        {
+          external_id: kioskIds(this.gladys, deviceId).device,
+          transport: DEVICE_TRANSPORTS.UNREACHABLE,
+        },
+      ])
+      .catch((err) => logger.warn(`Transport not published: ${err.message}`));
+  }
+
   // --- reading ----------------------------------------------------------------
 
   async pollAll({ minAgeMs = 0 } = {}) {
@@ -164,7 +197,9 @@ export class KioskHub {
     try {
       status = await entry.client.status();
     } catch (err) {
-      await this.onReadFailure(entry, err);
+      if (this.isCurrent(entry)) {
+        await this.onReadFailure(entry, err);
+      }
       return;
     }
     // Secondary reads: a failure only leaves their feature unpublished.
@@ -178,7 +213,7 @@ export class KioskHub {
         return undefined;
       }),
     ]);
-    if (this.stopped) {
+    if (!this.isCurrent(entry)) {
       return;
     }
     await this.remember(entry, status);
@@ -197,7 +232,11 @@ export class KioskHub {
     if (entry.deviceId && entry.deviceId !== info.deviceId) {
       // Another iPad (or Kiosker reinstalled) now answers at this address.
       logger.info(`${entry.conf.label}: a different Kiosker device answers at this address`);
+      const replaced = entry.deviceId;
       entry.online = undefined;
+      entry.lastTransport = undefined;
+      entry.deviceId = info.deviceId;
+      await this.releaseDevice(replaced);
     }
     entry.deviceId = info.deviceId;
     const before = JSON.stringify(this.known[entry.conf.baseUrl] ?? null);
@@ -259,6 +298,9 @@ export class KioskHub {
       entry.errorCode = undefined;
     }
     if (previous === online) {
+      if (!online) {
+        await this.publishTransport(entry); // the reason may have changed (token, IP filter)
+      }
       return;
     }
     if (!entry.deviceId) {
@@ -294,18 +336,27 @@ export class KioskHub {
     return transport;
   }
 
-  async publishTransport(entry) {
+  /** Publishes the badge of a kiosk when it changed (or always with `force`). */
+  async publishTransport(entry, { force = false } = {}) {
     if (!this.isCreated(entry.deviceId) || entry.online === undefined) {
       return;
     }
-    await this.gladys
-      .publishTransports([this.transportOf(entry)])
-      .catch((err) => logger.warn(`Transport not published: ${err.message}`));
+    const transport = this.transportOf(entry);
+    const signature = JSON.stringify(transport);
+    if (!force && signature === entry.lastTransport) {
+      return;
+    }
+    try {
+      await this.gladys.publishTransports([transport]);
+      entry.lastTransport = signature;
+    } catch (err) {
+      logger.warn(`Transport not published: ${err.message}`);
+    }
   }
 
   async publishAllTransports() {
     for (const entry of this.entries.values()) {
-      await this.publishTransport(entry);
+      await this.publishTransport(entry, { force: true });
     }
   }
 
@@ -347,7 +398,7 @@ export class KioskHub {
     const entry = this.entryOf(device.external_id);
     if (entry) {
       await this.publishSnapshot(entry, { force: true });
-      await this.publishTransport(entry);
+      await this.publishTransport(entry, { force: true });
     }
     this.gladys.requestWidgetRefresh(WIDGET_KEY);
   }
@@ -462,6 +513,7 @@ export class KioskHub {
     }
     await this.rediscover();
     const entries = [...this.entries.values()];
+    const { invalid, missingToken } = this.config;
     const report = Object.fromEntries(
       Object.entries(TEST_TEXT).map(([lang, text]) => [
         lang,
@@ -480,10 +532,16 @@ export class KioskHub {
             if (entry.errorCode === ERROR_CODES.UNREACHABLE) return text.unreachable(name);
             return text.other(name);
           })
+          .concat(invalid.map((slot) => text.invalid(`${KIOSK_WORD[lang]} ${slot}`)))
+          .concat(missingToken.map((slot) => text.noToken(`${KIOSK_WORD[lang]} ${slot}`)))
           .join(' · '),
       ]),
     );
-    if (entries.some((entry) => entry.errorCode !== undefined || !entry.snapshot)) {
+    if (
+      invalid.length > 0 ||
+      missingToken.length > 0 ||
+      entries.some((entry) => entry.errorCode !== undefined || !entry.snapshot)
+    ) {
       throw new ActionFailure(report);
     }
     return report;

@@ -30,15 +30,15 @@ L'**intervalle de rafraîchissement** règle la fréquence de lecture de chaque 
 
 ## Appareils et fonctionnalités
 
-| Fonctionnalité                       | Signification                                                                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Batterie                             | Niveau de batterie, en %                                                                                                        |
-| En charge                            | Branché (en charge ou chargé)                                                                                                   |
-| Écran de veille                      | Activé : l'écran de veille peut apparaître selon les réglages de Kiosker. Désactivé : Kiosker l'empêche                         |
-| Écran noir                           | Couvre la page d'un écran noir ; désactivé, il disparaît (avec un éventuel message)                                             |
-| Mouvement devant l'écran             | Mouvement vu par la caméra frontale dans la dernière minute (demande **Activer le capteur caméra** dans Kiosker, Réglages, API) |
-| Temps depuis le dernier toucher      | Minutes depuis le dernier toucher de l'écran                                                                                    |
-| Recharger, Accueil, Sortir de veille | Boutons                                                                                                                         |
+| Fonctionnalité                       | Signification                                                                                                                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Batterie                             | Niveau de batterie, en %                                                                                                                                                                             |
+| En charge                            | Branché (en charge ou chargé)                                                                                                                                                                        |
+| Écran de veille                      | Activé : l'écran de veille peut apparaître selon les réglages de Kiosker. Désactivé : Kiosker l'empêche                                                                                              |
+| Écran noir                           | Couvre la page d'un écran noir ; désactivé, il disparaît (avec un éventuel message) ; il dure 24 heures au plus                                                                                      |
+| Mouvement devant l'écran             | Mouvement vu par la caméra frontale récemment (la dernière minute, ou les deux dernières lectures si l'intervalle est plus long) (demande **Activer le capteur caméra** dans Kiosker, Réglages, API) |
+| Temps depuis le dernier toucher      | Minutes depuis le dernier toucher de l'écran                                                                                                                                                         |
+| Recharger, Accueil, Sortir de veille | Boutons                                                                                                                                                                                              |
 
 L'appareil affiche un badge **local** tant que l'iPad répond, et **injoignable** après deux lectures manquées.
 

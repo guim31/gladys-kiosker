@@ -234,3 +234,65 @@ test('after a reconnection to Gladys every state is published again', async () =
   assert.ok(world.fake.states.length > before);
   await world.app.stop();
 });
+
+test('a configuration saved during a read does not freeze the kiosk', async () => {
+  const world = await createWorld();
+  await createAll(world);
+  const { kiosk, hub, fake } = world;
+  let release;
+  const original = kiosk.request;
+  kiosk.request = async (...args) => {
+    await new Promise((resolve) => {
+      release = resolve;
+    });
+    kiosk.request = original;
+    return original(...args);
+  };
+  const pending = hub.pollAll();
+  // Saving waits for the read in progress, which ends after the save started.
+  const saved = fake.configUpdated({ ...fake.config, poll_interval: 60 });
+  await new Promise((resolve) => setImmediate(resolve));
+  release();
+  await Promise.all([pending, saved]);
+  kiosk.down = true;
+  await hub.pollAll();
+  await hub.pollAll();
+  assert.equal(fake.transports.at(-1).transport, 'unreachable', 'still read after the save');
+  await world.app.stop();
+});
+
+test('a kiosk removed from the configuration is no longer shown reachable', async () => {
+  const world = await createWorld();
+  await createAll(world);
+  await world.fake.configUpdated({ language: 'fr' });
+  assert.deepEqual(world.fake.transports.at(-1), {
+    device_external_id: DEVICE,
+    transport: 'unreachable',
+  });
+  await world.app.stop();
+});
+
+test('an offline iPad that starts refusing the token gets the reason on its badge', async () => {
+  const world = await createWorld();
+  await createAll(world);
+  world.kiosk.down = true;
+  await world.hub.pollAll();
+  await world.hub.pollAll();
+  assert.equal(world.fake.transports.at(-1).degraded, undefined);
+  world.kiosk.down = false;
+  world.kiosk.token = 'new';
+  await world.hub.pollAll();
+  assert.equal(world.fake.transports.at(-1).degraded, true);
+  assert.match(world.fake.transports.at(-1).message.fr, /jeton/);
+  await world.app.stop();
+});
+
+test('"Test the connection" stays red while a slot has no token', async () => {
+  const world = await createWorld({
+    config: { kiosk_1_host: HOST, kiosk_1_token: TOKEN, kiosk_2_host: '192.0.2.11' },
+  });
+  const ack = await world.fake.action('test_connection');
+  assert.equal(ack.success, false);
+  assert.match(ack.error.en, /Kiosk 1 \(192\.0\.2\.10\): OK .* · Kiosk 2: no API token/);
+  await world.app.stop();
+});

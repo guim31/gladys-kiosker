@@ -30,15 +30,15 @@ Das **Aktualisierungsintervall** legt fest, wie oft jedes iPad gelesen wird (sta
 
 ## Geräte und Funktionen
 
-| Funktion                         | Bedeutung                                                                                                                          |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Akku                             | Akkustand in %                                                                                                                     |
-| Wird geladen                     | Angeschlossen (lädt oder voll)                                                                                                     |
-| Bildschirmschoner                | An: Der Bildschirmschoner darf wie in Kiosker eingestellt erscheinen. Aus: Kiosker verhindert ihn                                  |
-| Schwarzer Bildschirm             | Überdeckt die Seite mit einem schwarzen Bildschirm; Aus entfernt ihn (und eine eventuelle Nachricht)                               |
-| Bewegung vor dem Bildschirm      | Von der Frontkamera in der letzten Minute gesehene Bewegung (erfordert **Kamerasensor aktivieren** in Kiosker, Einstellungen, API) |
-| Zeit seit der letzten Berührung  | Minuten seit der letzten Berührung des Bildschirms                                                                                 |
-| Neu laden, Startseite, Aufwecken | Tasten                                                                                                                             |
+| Funktion                         | Bedeutung                                                                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Akku                             | Akkustand in %                                                                                                                                                                                  |
+| Wird geladen                     | Angeschlossen (lädt oder voll)                                                                                                                                                                  |
+| Bildschirmschoner                | An: Der Bildschirmschoner darf wie in Kiosker eingestellt erscheinen. Aus: Kiosker verhindert ihn                                                                                               |
+| Schwarzer Bildschirm             | Überdeckt die Seite mit einem schwarzen Bildschirm; Aus entfernt ihn (und eine eventuelle Nachricht); er bleibt höchstens 24 Stunden                                                            |
+| Bewegung vor dem Bildschirm      | Von der Frontkamera kürzlich gesehene Bewegung (letzte Minute, oder die letzten zwei Lesevorgänge bei längerem Intervall; erfordert **Kamerasensor aktivieren** in Kiosker, Einstellungen, API) |
+| Zeit seit der letzten Berührung  | Minuten seit der letzten Berührung des Bildschirms                                                                                                                                              |
+| Neu laden, Startseite, Aufwecken | Tasten                                                                                                                                                                                          |
 
 Das Gerät zeigt ein Abzeichen **lokal**, solange das iPad antwortet, und **nicht erreichbar** nach zwei verpassten Lesevorgängen.
 

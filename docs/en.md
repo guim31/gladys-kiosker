@@ -30,15 +30,15 @@ The **Refresh interval** sets how often each iPad is read (30 seconds by default
 
 ## Devices and features
 
-| Feature                       | Meaning                                                                                                          |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Battery                       | Battery level, in %                                                                                              |
-| Charging                      | Plugged in (charging or full)                                                                                    |
-| Screensaver                   | On: the screensaver may appear as set in Kiosker. Off: Kiosker keeps it away                                     |
-| Blackout screen               | Covers the page with a black screen; off removes it (and any message)                                            |
-| Motion in front of the screen | Motion seen by the front camera in the last minute (requires **Enable camera sensor** in Kiosker, Settings, API) |
-| Time since last touch         | Minutes since someone last touched the screen                                                                    |
-| Reload, Start page, Wake up   | Buttons                                                                                                          |
+| Feature                       | Meaning                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Battery                       | Battery level, in %                                                                                                                                                       |
+| Charging                      | Plugged in (charging or full)                                                                                                                                             |
+| Screensaver                   | On: the screensaver may appear as set in Kiosker. Off: Kiosker keeps it away                                                                                              |
+| Blackout screen               | Covers the page with a black screen; off removes it (and any message); it lasts 24 hours at most                                                                          |
+| Motion in front of the screen | Motion seen by the front camera recently (the last minute, or the last two reads if the interval is longer) (requires **Enable camera sensor** in Kiosker, Settings, API) |
+| Time since last touch         | Minutes since someone last touched the screen                                                                                                                             |
+| Reload, Start page, Wake up   | Buttons                                                                                                                                                                   |
 
 The device shows a **local** badge while the iPad answers and **unreachable** after two missed reads.
 

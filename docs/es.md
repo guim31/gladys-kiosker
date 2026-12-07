@@ -30,15 +30,15 @@ El **intervalo de actualización** fija la frecuencia de lectura de cada iPad (3
 
 ## Dispositivos y funciones
 
-| Función                            | Significado                                                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Batería                            | Nivel de batería, en %                                                                                                         |
-| Cargando                           | Enchufado (cargando o cargado)                                                                                                 |
-| Salvapantallas                     | Activado: el salvapantallas puede aparecer según los ajustes de Kiosker. Desactivado: Kiosker lo impide                        |
-| Pantalla negra                     | Cubre la página con una pantalla negra; desactivada, desaparece (con el mensaje, si lo hay)                                    |
-| Movimiento delante de la pantalla  | Movimiento visto por la cámara frontal en el último minuto (requiere **Activar el sensor de cámara** en Kiosker, Ajustes, API) |
-| Tiempo desde el último toque       | Minutos desde el último toque de la pantalla                                                                                   |
-| Recargar, Inicio, Salir del reposo | Botones                                                                                                                        |
+| Función                            | Significado                                                                                                                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Batería                            | Nivel de batería, en %                                                                                                                                                                               |
+| Cargando                           | Enchufado (cargando o cargado)                                                                                                                                                                       |
+| Salvapantallas                     | Activado: el salvapantallas puede aparecer según los ajustes de Kiosker. Desactivado: Kiosker lo impide                                                                                              |
+| Pantalla negra                     | Cubre la página con una pantalla negra; desactivada, desaparece (con el mensaje, si lo hay); dura 24 horas como máximo                                                                               |
+| Movimiento delante de la pantalla  | Movimiento visto por la cámara frontal recientemente (el último minuto, o las dos últimas lecturas si el intervalo es más largo) (requiere **Activar el sensor de cámara** en Kiosker, Ajustes, API) |
+| Tiempo desde el último toque       | Minutos desde el último toque de la pantalla                                                                                                                                                         |
+| Recargar, Inicio, Salir del reposo | Botones                                                                                                                                                                                              |
 
 El dispositivo muestra una insignia **local** mientras el iPad responde, e **inaccesible** tras dos lecturas fallidas.
 
